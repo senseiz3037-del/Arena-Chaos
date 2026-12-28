@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1d5c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>CHAOS ARENA – real-time multiplayer brawl</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💥</text></svg>">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- Always-visible sound toggles -->
+  <div id="toolbar">
+    <button id="musicBtn" class="tool" aria-label="Toggle music">🎵</button>
+    <button id="sfxBtn" class="tool" aria-label="Toggle sound effects">🔊</button>
+    <button id="leaveGameBtn" class="tool hidden" aria-label="Leave match">✖</button>
+  </div>
+
+  <!-- MAIN MENU -->
+  <main id="menu" class="screen">
+    <div class="panel">
+      <h1 class="title"><span>CHAOS</span><span>ARENA</span></h1>
+      <canvas id="mascots" width="640" height="150" aria-hidden="true"></canvas>
+
+      <label class="field">
+        <span>Your nickname</span>
+        <input id="nameInput" maxlength="12" autocomplete="nickname" placeholder="Captain Chaos" enterkeyhint="done">
+      </label>
+
+      <button id="playBtn" class="btn big yellow net">▶ PLAY</button>
+      <button id="createBtn" class="btn blue net">＋ Create Private Room</button>
+
+      <div class="join-row">
+        <input id="codeInput" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ROOM CODE" aria-label="Room code" enterkeyhint="go">
+        <button id="joinBtn" class="btn green net">Join Room</button>
+      </div>
+
+      <button id="helpBtn" class="btn ghost">📖 Instructions</button>
+      <p id="menuError" class="error" role="alert"></p>
+    </div>
+  </main>
+
+  <!-- LOBBY -->
+  <main id="lobby" class="screen hidden">
+    <div class="panel">
+      <p id="roomKind" class="small-label">Private room</p>
+      <div id="roomCode" class="room-code">-----</div>
+      <button id="inviteBtn" class="btn blue small">🔗 Copy invite link</button>
+      <p id="shareNote" class="hint"></p>
+      <p id="playerCount" class="count">Players: 0 / 4</p>
+      <ul id="playerList" class="players"></ul>
+      <p id="lobbyHint" class="hint"></p>
+      <button id="readyBtn" class="btn big green">✔ I'm Ready!</button>
+      <button id="leaveBtn" class="btn ghost">← Leave room</button>
+    </div>
+  </main>
+
+  <!-- MATCH -->
+  <section id="game" class="screen hidden">
+    <canvas id="arena"></canvas>
+    <div id="hud">
+      <ul id="hudPlayers"></ul>
+      <div id="timer">2:00</div>
+      <div id="banner"></div>
+    </div>
+    <div id="joystick" aria-label="Movement joystick">
+      <div id="joyBase"><div id="joyKnob"></div></div>
+    </div>
+    <button id="dashBtn" aria-label="Dash attack">
+      <span class="dash-icon">💥</span><span>DASH</span>
+    </button>
+  </section>
+
+  <div id="countdown" class="hidden" aria-live="assertive"></div>
+
+  <!-- INSTRUCTIONS -->
+  <div id="help" class="modal hidden" role="dialog" aria-modal="true" aria-label="Instructions">
+    <div class="panel">
+      <h2>How to play</h2>
+      <ul class="rules">
+        <li><b>Goal:</b> be the last player standing (2–4 players).</li>
+        <li><b>Move:</b> left joystick, or WASD / arrow keys.</li>
+        <li><b>Attack:</b> DASH button, or Space. Crash into rivals to hurt and knock them back.</li>
+        <li>⚡ <b>Speed</b> – run faster for 6 seconds.</li>
+        <li>🛡️ <b>Shield</b> – blocks dashes, saws and lava for 6 seconds.</li>
+        <li>❤️ <b>Heart</b> – restores 35 health.</li>
+        <li>🔥 <b>Lava</b> and 🪚 <b>saws</b> hurt. Knock your rivals into them!</li>
+        <li>🌪️ After 50 seconds the <b>storm</b> closes in. Stay inside the circle.</li>
+      </ul>
+      <button id="helpClose" class="btn big yellow">Got it!</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results" class="modal hidden" role="dialog" aria-modal="true" aria-label="Match results">
+    <div class="panel">
+      <div class="trophy">🏆</div>
+      <h2 id="resultTitle">Winner!</h2>
+      <p id="resultSub"></p>
+      <ul id="resultList" class="players"></ul>
+      <button id="againBtn" class="btn big yellow">Play again</button>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+  <div id="netStatus">Connecting to server…</div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/game.js"></script>
+</body>
+</html>

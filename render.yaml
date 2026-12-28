@@ -1,0 +1,12 @@
+# One-click deployment blueprint for https://render.com
+services:
+  - type: web
+    name: chaos-arena
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
