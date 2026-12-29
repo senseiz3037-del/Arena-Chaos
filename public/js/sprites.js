@@ -40,24 +40,55 @@ function triangle(ctx, points, fill) {
 /** Each slot gets its own silhouette: cat, frog, bunny and little monster. */
 function drawHeadgear(ctx, slot, color) {
   if (slot === 0) {
-    triangle(ctx, [-22, -10, -19, -34, -3, -22], color.main);
-    triangle(ctx, [22, -10, 19, -34, 3, -22], color.main);
+    // BLAZE: Ninja headband
+    ctx.fillStyle = '#a91528';
+    ctx.fillRect(-21, -20, 42, 8);
+
+    triangle(ctx, [-18, -16, -34, -24, -25, -9], '#ff3b45');
+    triangle(ctx, [18, -16, 34, -24, 25, -9], '#ff3b45');
+
+    circle(ctx, 0, -16, 4, '#ffe14d');
   } else if (slot === 1) {
-    for (const s of [-1, 1]) {
-      circle(ctx, s * 14, -23, 10, color.main, INK);
-    }
+    // TITAN: Heavy armour helmet
+    ellipse(ctx, 0, -18, 25, 15, '#174a9e', INK, 4);
+    ellipse(ctx, 0, -17, 18, 8, '#8deaff', INK, 3);
+
+    ctx.fillStyle = '#174a9e';
+    ctx.fillRect(-25, -10, 8, 15);
+    ctx.fillRect(17, -10, 8, 15);
   } else if (slot === 2) {
-    for (const s of [-1, 1]) {
-      ctx.save();
-      ctx.translate(s * 11, -28);
-      ctx.rotate(s * 0.25);
-      ellipse(ctx, 0, 0, 7, 18, color.main, INK);
-      ellipse(ctx, 0, 0, 3, 11, '#ff9fc0');
-      ctx.restore();
-    }
+    // PHANTOM: Mysterious hood
+    ctx.beginPath();
+    ctx.moveTo(-24, -5);
+    ctx.quadraticCurveTo(-32, -38, 0, -39);
+    ctx.quadraticCurveTo(32, -38, 24, -5);
+    ctx.lineTo(15, -19);
+    ctx.lineTo(-15, -19);
+    ctx.closePath();
+    ctx.fillStyle = '#5725a8';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    circle(ctx, -9, -16, 3, '#d8b5ff');
+    circle(ctx, 9, -16, 3, '#d8b5ff');
   } else {
-    triangle(ctx, [-20, -12, -26, -34, -7, -22], '#fff3d6');
-    triangle(ctx, [20, -12, 26, -34, 7, -22], '#fff3d6');
+    // VOLT: Electric antennae
+    ctx.strokeStyle = '#128044';
+    ctx.lineWidth = 5;
+
+    ctx.beginPath();
+    ctx.moveTo(-10, -18);
+    ctx.lineTo(-17, -32);
+    ctx.moveTo(10, -18);
+    ctx.lineTo(17, -32);
+    ctx.stroke();
+
+    circle(ctx, -17, -33, 6, '#ffe14d', INK, 2);
+    circle(ctx, 17, -33, 6, '#ffe14d', INK, 2);
+
+    triangle(ctx, [-7, -29, 0, -40, 7, -29], '#35e078');
   }
 }
 
