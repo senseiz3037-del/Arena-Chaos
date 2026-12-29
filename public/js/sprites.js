@@ -92,29 +92,63 @@ function drawHeadgear(ctx, slot, color) {
   }
 }
 
-/** Draw a character centred on (0, 0). The body radius is 24. */
+/** Draw a character centred on (0, 0). The body radius is 24.*/
 export function drawCharacter(ctx, slot, { fx = 0, fy = 1, time = 0, moving = false, hurt = false } = {}) {
   const color = PALETTE[slot % PALETTE.length];
   const bounce = moving ? Math.abs(Math.sin(time * 12)) * 4 : Math.sin(time * 3) * 1.5;
 
   ellipse(ctx, 0, 22, 23, 8, '#0003');
-  // Feet
+
   const step = moving ? Math.sin(time * 12) * 5 : 0;
   ellipse(ctx, -11, 21 + Math.min(0, step), 9, 6, color.dark, INK, 3);
   ellipse(ctx, 11, 21 + Math.min(0, -step), 9, 6, color.dark, INK, 3);
 
   ctx.save();
   ctx.translate(0, -bounce);
+
   drawHeadgear(ctx, slot, color);
   circle(ctx, 0, 0, 24, color.main, INK);
+
+  // Unique character body details
+  if (slot === 0) {
+    // BLAZE: Ninja scarf and chest emblem
+    ctx.fillStyle = '#a91528';
+    ctx.beginPath();
+    ctx.moveTo(-18, 10);
+    ctx.lineTo(18, 10);
+    ctx.lineTo(13, 19);
+    ctx.lineTo(-13, 19);
+    ctx.closePath();
+    ctx.fill();
+
+    triangle(ctx, [-5, -5, 5, -5, 0, 7], '#ffe14d');
+  } else if (slot === 1) {
+    // TITAN: Armoured chest plate
+    ellipse(ctx, 0, 7, 17, 11, '#174a9e', INK, 3);
+    circle(ctx, 0, 7, 6, '#8deaff', INK, 2);
+    circle(ctx, -19, 2, 5, '#8deaff', INK, 2);
+    circle(ctx, 19, 2, 5, '#8deaff', INK, 2);
+  } else if (slot === 2) {
+    // PHANTOM: Mysterious cloak
+    triangle(ctx, [-17, 5, 17, 5, 0, 25], '#5725a8');
+    circle(ctx, 0, 12, 5, '#d8b5ff');
+  } else {
+    // VOLT: Electric chest emblem
+    triangle(ctx, [-3, -13, 9, 0, 1, 1], '#ffe14d');
+    triangle(ctx, [1, 0, -9, 14, 3, 7], '#ffe14d');
+    circle(ctx, -19, 8, 4, '#ffe14d');
+    circle(ctx, 19, 8, 4, '#ffe14d');
+  }
+
   ellipse(ctx, -9, -13, 8, 4, '#ffffff66');
   ellipse(ctx, 0, 12, 13, 8, '#ffffff55');
 
-  // The face looks where the player is heading.
   const lookX = fx * 7;
   const lookY = fy * 5 - 3;
+
   for (const s of [-1, 1]) {
     const ex = lookX + s * 8;
+
     if (hurt) {
       ctx.strokeStyle = INK;
       ctx.lineWidth = 3;
@@ -129,12 +163,15 @@ export function drawCharacter(ctx, slot, { fx = 0, fy = 1, time = 0, moving = fa
       circle(ctx, ex + fx * 2.5, lookY + fy * 3, 3.2, INK);
     }
   }
+
   ctx.beginPath();
   if (hurt) ctx.arc(lookX, lookY + 15, 4, 0, TAU);
   else ctx.arc(lookX, lookY + 9, 6, 0.15, Math.PI - 0.15);
+
   ctx.lineWidth = 3;
   ctx.strokeStyle = INK;
   ctx.stroke();
+
   ctx.restore();
 }
 
