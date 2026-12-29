@@ -1,10 +1,10 @@
 // Original cartoon characters and objects, drawn entirely with Canvas.
 
-export const PALETTE = [
-  { main: '#ff5d6c', dark: '#c42c48', name: 'Red' },
-  { main: '#41b8ff', dark: '#1673c4', name: 'Blue' },
-  { main: '#ffcf33', dark: '#d18a00', name: 'Yellow' },
-  { main: '#b96bff', dark: '#7430c4', name: 'Purple' },
+  export const PALETTE = [
+  { main: '#ff3b45', dark: '#a91528', name: 'Blaze' },
+  { main: '#328bff', dark: '#174a9e', name: 'Titan' },
+  { main: '#a45bff', dark: '#5725a8', name: 'Phantom' },
+  { main: '#35e078', dark: '#128044', name: 'Volt' },
 ];
 
 export const INK = '#241647';
