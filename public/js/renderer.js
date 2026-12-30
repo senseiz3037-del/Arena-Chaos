@@ -4,7 +4,7 @@ import {
   drawCharacter, drawLava, drawSaw, drawPickup,
 } from './sprites.js';
 
-const INTERPOLATION_MS = 90; // draw slightly in the past so movement is smooth
+const INTERPOLATION_MS = 30; // draw slightly in the past so movement is smooth
 const lerp = (a, b, k) => a + (b - a) * k;
 
 export function createRenderer(canvas) {
