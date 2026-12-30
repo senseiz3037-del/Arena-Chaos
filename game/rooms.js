@@ -150,19 +150,30 @@ function attachGame(io) {
     broadcastRoom(room);
   }
 
-  function joinRoom(socket, room, name) {
-    leaveRoom(socket);
-    clearTimeout(room.expiry);
-    const used = new Set([...room.players.values()].map((p) => p.slot));
-    let slot = 0;
-    while (used.has(slot)) slot += 1;
-    socket.data.room = room.code;
-    socket.data.name = name;
-    room.players.set(socket.id, { id: socket.id, name, slot, ready: false, wins: 0 });
-    socket.join(room.code);
-    checkReady(room); // a new (not ready) player cancels a running countdown
-    broadcastRoom(room);
-  }
+  function joinRoom(socket, room, name, requestedSlot) {
+  leaveRoom(socket);
+  clearTimeout(room.expiry);
+
+  const slot = Number.isInteger(requestedSlot) &&
+    requestedSlot >= 0 && requestedSlot <= 3
+    ? requestedSlot
+    : 0;
+
+  socket.data.room = room.code;
+  socket.data.name = name;
+
+  room.players.set(socket.id, {
+    id: socket.id,
+    name,
+    slot,
+    ready: false,
+    wins: 0,
+  });
+
+  socket.join(room.code);
+  checkReady(room);
+  broadcastRoom(room);
+}
 
   function createRoom(isPublic) {
     if (rooms.size >= MAX_ROOMS) return null;
@@ -196,36 +207,36 @@ function attachGame(io) {
         else reply({ ok: true, id: socket.id, room: roomState(result) });
       });
     };
-
-    const enter = (room, name) => {
-      if (!room) return 'The server is full. Please try again soon.';
-      joinRoom(socket, room, cleanName(name));
-      return room;
+const enter = (room, name, slot) => {
+  if (!room) return 'The server is full. Please try again soon.';
+  joinRoom(socket, room, cleanName(name), slot);
+  return room;
+};
+    
     };
+request('quickPlay', ({ name, slot }) => {
+  leaveRoom(socket);
+  const open = [...rooms.values()].find(
+    (r) => r.public && r.state !== 'playing' && r.players.size < C.MAX_PLAYERS,
+  );
+  return enter(open || createRoom(true), name, slot);
+});
 
-    request('quickPlay', ({ name }) => {
-      leaveRoom(socket);
-      const open = [...rooms.values()].find(
-        (r) => r.public && r.state !== 'playing' && r.players.size < C.MAX_PLAYERS,
-      );
-      return enter(open || createRoom(true), name);
-    });
+request('createRoom', ({ name, slot }) => {
+  leaveRoom(socket);
+  return enter(createRoom(false), name, slot);
+});
 
-    request('createRoom', ({ name }) => {
-      leaveRoom(socket);
-      return enter(createRoom(false), name);
-    });
-
-    request('joinRoom', ({ name, code }) => {
-      const wanted = String(code || '').trim().toUpperCase();
-      if (!CODE_PATTERN.test(wanted)) return 'Room codes are 5 letters or numbers.';
-      const room = rooms.get(wanted);
-      if (!room) return 'Room not found. Check the code and try again.';
-      if (room.players.has(socket.id)) return room;
-      if (room.players.size >= C.MAX_PLAYERS) return 'That room is full (4 players max).';
-      if (room.state === 'playing') return 'A match is in progress. Try again when it ends.';
-      return enter(room, name);
-    });
+request('joinRoom', ({ name, code, slot }) => {
+  const wanted = String(code || '').trim().toUpperCase();
+  if (!CODE_PATTERN.test(wanted)) return 'Room codes are 5 letters or numbers.';
+  const room = rooms.get(wanted);
+  if (!room) return 'Room not found. Check the code and try again.';
+  if (room.players.has(socket.id)) return room;
+  if (room.players.size >= C.MAX_PLAYERS) return 'That room is full (4 players max).';
+  if (room.state === 'playing') return 'A match is in progress. Try again when it ends.';
+  return enter(room, name, slot);
+});
 
     socket.on('leaveRoom', () => leaveRoom(socket));
 
