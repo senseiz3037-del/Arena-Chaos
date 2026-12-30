@@ -19,7 +19,8 @@ let lastSent = { x: 0, y: 0, at: 0 };
 let lastView = null;
 let rejoinCode = null; // room to return to after a dropped connection
 let invitedCode = null; // room code from an invite link
-
+let selectedSlot = 0;
+let pendingRoomAction = null;
 /* ---------- Small helpers ---------- */
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -28,9 +29,11 @@ function el(tag, className, text) {
   return node;
 }
 
-function showScreen(name) {
+  function showScreen(name) {
   screen = name;
-  for (const id of ['menu', 'lobby', 'game']) ui[id].classList.toggle('hidden', id !== name);
+  for (const id of ['menu', 'characterSelect', 'lobby', 'game']) {
+    ui[id].classList.toggle('hidden', id !== name);
+  }
   ui.leaveGameBtn.classList.toggle('hidden', name !== 'game');
   if (name !== 'game') input.reset();
   if (name === 'game') renderer.resize();
@@ -87,14 +90,45 @@ function enterRoom(event, extra = {}) {
     }
   });
 }
+function openCharacterSelect(event, extra = {}) {
+  pendingRoomAction = { event, extra };
+  ui.characterError.textContent = '';
+  showScreen('characterSelect');
+}
+
+
+function selectCharacter(slot) {
+  selectedSlot = slot;
+
+  document.querySelectorAll('.character-card').forEach((card) => {
+    card.classList.toggle('selected', Number(card.dataset.slot) === slot);
+  });
+}
+
+document.querySelectorAll('.character-card').forEach((card) => {
+  const slot = Number(card.dataset.slot);
+  const canvas = card.querySelector('.character-preview');
+  const ctx = canvas.getContext('2d');
+
+  ctx.save();
+  ctx.translate(60, 65);
+  ctx.scale(0.8, 0.8);
+  drawCharacter(ctx, slot, { fx: 0, fy: 1, time: 0 });
+  ctx.restore();
+
+  card.addEventListener('click', () => selectCharacter(slot));
+});
 
 function join() {
   const code = ui.codeInput.value.trim().toUpperCase();
+
   if (code.length !== 5) {
     ui.menuError.textContent = 'Enter the 5-character room code.';
     return;
   }
-  enterRoom('joinRoom', { code });
+
+  ui.menuError.textContent = '';
+  openCharacterSelect('joinRoom', { code });
 }
 
 function leaveRoom() {
@@ -300,21 +334,46 @@ if (socket) {
   ui.netStatus.textContent = 'Could not load the game server library. Is the server running?';
 }
 
+ui.confirmCharacterBtn.addEventListener('click', () => {
+  if (!pendingRoomAction) return;
+
+  const action = pendingRoomAction;
+  pendingRoomAction = null;
+
+  enterRoom(action.event, {
+    ...action.extra,
+    slot: selectedSlot,
+  });
+});
+
+ui.backCharacterBtn.addEventListener('click', () => {
+  pendingRoomAction = null;
+  showScreen('menu');
+});
+
 /* ---------- Buttons ---------- */
 function setInvite(code) {
   invitedCode = code;
   ui.playBtn.textContent = code ? `▶ JOIN ROOM ${code}` : '▶ PLAY';
 }
+
 ui.playBtn.addEventListener('click', () => {
   if (!invitedCode) {
-    enterRoom('quickPlay');
+    openCharacterSelect('quickPlay');
     return;
   }
+
   join();
-  setInvite(null); // if the room is gone, PLAY goes back to normal
+  setInvite(null);
 });
-ui.createBtn.addEventListener('click', () => enterRoom('createRoom'));
+
+ui.createBtn.addEventListener('click', () => {
+  ui.menuError.textContent = '';
+  openCharacterSelect('createRoom');
+});
+
 ui.joinBtn.addEventListener('click', join);
+
 ui.codeInput.addEventListener('input', () => {
   ui.codeInput.value = ui.codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
 });
