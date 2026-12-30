@@ -13,7 +13,7 @@ export function createInput({ joystick, knob, dashButton, onDash, isActive }) {
 
   function moveStick(event) {
     const box = joystick.getBoundingClientRect();
-    const radius = 50;
+    const radius = 32;
     let x = event.clientX - (box.left + box.width / 2);
     let y = event.clientY - (box.top + box.height / 2);
     const length = Math.hypot(x, y);
