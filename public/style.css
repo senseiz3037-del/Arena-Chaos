@@ -349,3 +349,73 @@ input:focus { outline: 4px solid #35d0ff; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Character Selection ---------- */
+#characterSelect .panel {
+  width: min(100%, 460px);
+}
+
+#characterGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.character-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  background: #fff;
+  border: 4px solid #c9c2d8;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 #c9c2d8;
+  cursor: pointer;
+  font-family: var(--font);
+  color: var(--ink);
+  touch-action: manipulation;
+  transition: transform .12s, border-color .12s;
+}
+
+.character-card:active {
+  transform: scale(.96);
+}
+
+.character-card.selected {
+  border-color: #ffd23f;
+  box-shadow: 0 4px 0 #d18a00;
+  background: #fff8d9;
+  transform: translateY(-3px);
+}
+
+.character-preview {
+  width: 100%;
+  max-width: 120px;
+  height: auto;
+}
+
+.character-name {
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.character-type {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: .7;
+}
+
+#confirmCharacterBtn {
+  margin-top: 4px;
+}
+
+@media (max-height: 520px) {
+  .character-preview {
+    max-width: 85px;
+  }
+
+  .character-card {
+    padding: 4px;
+  }
+}
