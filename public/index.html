@@ -42,6 +42,50 @@
     </div>
   </main>
 
+  <!-- CHARACTER SELECTION -->
+  <main id="characterSelect" class="screen hidden">
+    <div class="panel">
+      <h2>CHOOSE YOUR FIGHTER</h2>
+      <p class="hint">Select your character before entering the arena!</p>
+
+      <div id="characterGrid">
+        <button class="character-card selected" data-slot="0">
+          <canvas class="character-preview" width="120" height="120"></canvas>
+          <span class="character-name">BLAZE</span>
+          <span class="character-type">The Speedster</span>
+        </button>
+
+        <button class="character-card" data-slot="1">
+          <canvas class="character-preview" width="120" height="120"></canvas>
+          <span class="character-name">TITAN</span>
+          <span class="character-type">The Tank</span>
+        </button>
+
+        <button class="character-card" data-slot="2">
+          <canvas class="character-preview" width="120" height="120"></canvas>
+          <span class="character-name">PHANTOM</span>
+          <span class="character-type">The Trickster</span>
+        </button>
+
+        <button class="character-card" data-slot="3">
+          <canvas class="character-preview" width="120" height="120"></canvas>
+          <span class="character-name">VOLT</span>
+          <span class="character-type">The Disruptor</span>
+        </button>
+      </div>
+
+      <button id="confirmCharacterBtn" class="btn big yellow">
+        CONFIRM CHARACTER
+      </button>
+
+      <button id="backCharacterBtn" class="btn ghost">
+        ← Back
+      </button>
+
+      <p id="characterError" class="error"></p>
+    </div>
+  </main>
+  
   <!-- LOBBY -->
   <main id="lobby" class="screen hidden">
     <div class="panel">
