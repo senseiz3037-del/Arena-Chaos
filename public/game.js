@@ -256,7 +256,7 @@ function sendInput(force = false) {
   const { x, y } = input.read();
   const now = performance.now();
   const changed = Math.hypot(x - lastSent.x, y - lastSent.y) > 0.04 || (!x && !y && (lastSent.x || lastSent.y));
-  if (force || (changed && now - lastSent.at > 33) || now - lastSent.at > 250) {
+  if (force || changed || now - lastSent.at > 250) {
     lastSent = { x, y, at: now };
     socket.emit('input', { x, y });
   }
